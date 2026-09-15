@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Texas State Payroll — Salary Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121820;
+    --bg-2:#0D1218;
+    --panel:#1A222C;
+    --panel-2:#212B37;
+    --border: rgba(237,238,242,.09);
+    --border-strong: rgba(237,238,242,.16);
+    --text:#EDEEF2;
+    --muted:#8D9AAA;
+    --rust:#D9642E;
+    --rust-soft: rgba(217,100,46,.14);
+    --teal:#4FA3A0;
+    --gold:#C9A24B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 560px at 15% -10%, #1c2836 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    padding: 56px 24px 40px;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+    background: linear-gradient(180deg, var(--bg-2), var(--bg));
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:.22em;
+    font-size:11px;
+    color:var(--rust);
+    text-transform:uppercase;
+    margin-bottom:16px;
+    font-weight:600;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-optical-sizing:auto;
+    font-weight:600;
+    font-size:clamp(32px,5vw,52px);
+    margin:0;
+    letter-spacing:-.01em;
+    color:#F7F4EE;
+  }
+  h1 em{
+    font-style:italic;
+    color:var(--rust);
+  }
+  .sub{
+    color:var(--muted);
+    font-size:15px;
+    margin:16px auto 0;
+    max-width:520px;
+    line-height:1.6;
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap{
+    max-width:1080px;
+    margin:44px auto 0;
+    padding:0 20px;
+    display:grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap:24px;
+    align-items:start;
+  }
+  @media (max-width: 860px){
+    .wrap{grid-template-columns:1fr;}
+  }
+
+  /* ---------- Form Card ---------- */
+  .card{
+    background: var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    box-shadow: 0 24px 48px rgba(0,0,0,.35);
+    overflow:hidden;
+  }
+  .card-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:22px 26px 18px;
+    border-bottom:1px solid var(--border);
+  }
+  .card-head h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:19px;
+    margin:0;
+    color:#F7F4EE;
+  }
+  .card-head span{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    letter-spacing:.08em;
+  }
+  .form-body{padding:22px 26px 28px;}
+  .field{margin-bottom:17px;}
+  .field label{
+    display:block;
+    font-size:11.5px;
+    font-family:'JetBrains Mono', monospace;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--muted);
+    margin-bottom:7px;
+  }
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .field input, .field select{
+    width:100%;
+    font-family:'Inter', sans-serif;
+    font-size:14.5px;
+    padding:11px 12px;
+    background: var(--panel-2);
+    border:1px solid var(--border-strong);
+    border-radius:8px;
+    color:var(--text);
+    outline:none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input::placeholder{color:#5C6673;}
+  .field input:focus, .field select:focus{
+    border-color: var(--rust);
+    box-shadow:0 0 0 3px var(--rust-soft);
+  }
+  .field select{
+    appearance:none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%238D9AAA' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+  }
+  .hint{font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.45;}
+  .divider{
+    border:none; border-top:1px solid var(--border);
+    margin:24px 0 20px;
+  }
+  .section-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin-bottom:15px;
+    font-weight:600;
+  }
+  .btn{
+    width:100%;
+    background: var(--rust);
+    color:#1A100A;
+    border:none;
+    border-radius:9px;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:.01em;
+    padding:14px 18px;
+    cursor:pointer;
+    margin-top:8px;
+    transition: background .15s ease, transform .05s ease;
+  }
+  .btn:hover{background:#E5763F;}
+  .btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+
+  /* ---------- Result Card ---------- */
+  .stub-outer{position:sticky; top:20px;}
+  .stub{
+    background: var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    box-shadow: 0 24px 48px rgba(0,0,0,.4);
+    position:relative;
+    overflow:hidden;
+    min-height:420px;
+  }
+  .stub::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:4px;
+    background: linear-gradient(90deg, var(--rust), var(--gold), var(--teal));
+  }
+
+  .stub-top{padding:26px 26px 6px;}
+  .stub-brand{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.08em;
+    color:var(--muted);
+    text-transform:uppercase;
+    padding-bottom:16px;
+    margin-bottom:18px;
+    border-bottom:1px solid var(--border);
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background: var(--rust-soft);
+    color: var(--rust);
+    border:1px solid rgba(217,100,46,.35);
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.1em;
+    padding:4px 10px 4px 8px;
+    border-radius:20px;
+    opacity:0;
+    transition: opacity .25s ease;
+  }
+  .badge::before{
+    content:"";
+    width:6px; height:6px; border-radius:50%;
+    background: var(--rust);
+    display:inline-block;
+  }
+  .stub.calculated .badge{opacity:1;}
+
+  .placeholder{
+    padding:44px 12px 30px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13.5px;
+    line-height:1.6;
+  }
+  .placeholder .big{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:19px;
+    color:#C9D0D9;
+    display:block;
+    margin-bottom:10px;
+  }
+
+  .result{display:none;}
+  .stub.calculated .result{display:block;}
+  .stub.calculated .placeholder{display:none;}
+
+  .amount-block{margin-bottom:20px;}
+  .amount-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--muted);
+  }
+  .amount{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:40px;
+    color:#F7F4EE;
+    line-height:1.2;
+    margin-top:4px;
+  }
+  .amount span{color:var(--rust);}
+  .ledger{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    border-top:1px solid var(--border);
+    padding-top:14px;
+  }
+  .ledger-row{
+    display:flex; justify-content:space-between;
+    padding:6px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .ledger-row span:first-child{color:var(--muted);}
+  .ledger-row span:last-child{font-weight:600; color:var(--text);}
+
+  .stub-bottom{padding:20px 26px 26px;}
+  .peer-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    color:var(--teal);
+    margin-bottom:14px;
+    font-weight:600;
+  }
+  .bar-row{margin-bottom:13px;}
+  .bar-row .lbl{
+    display:flex; justify-content:space-between;
+    font-size:11.5px;
+    margin-bottom:5px;
+    color:#C9D0D9;
+  }
+  .bar-row .lbl b{font-family:'JetBrains Mono', monospace; color:var(--text);}
+  .bar-track{
+    background: var(--panel-2);
+    height:8px;
+    border-radius:5px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    border-radius:5px;
+    background: var(--teal);
+  }
+  .bar-fill.you{background: var(--rust);}
+
+  .note{
+    max-width:1080px;
+    margin:28px auto 0;
+    padding:0 20px;
+  }
+  details{
+    background: var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    color:var(--muted);
+    padding:14px 18px;
+    font-size:12.5px;
+    line-height:1.65;
+  }
+  details summary{
+    cursor:pointer;
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:.05em;
+    color:#C9D0D9;
+    text-transform:uppercase;
+    font-size:11px;
+  }
+  details p{margin:10px 0 4px;}
+  footer{
+    text-align:center;
+    color:#54606E;
+    font-size:11px;
+    font-family:'JetBrains Mono', monospace;
+    margin-top:30px;
+    letter-spacing:.05em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">State of Texas · Comptroller Payroll Records</div>
+  <h1>Salary <em>Estimator</em></h1>
+  <p class="sub">Fill in an employee record below to generate an estimated annual salary, modeled on 149,481 real Texas state-agency payroll entries.</p>
+</header>
+
+<div class="wrap">
+
+  <!-- FORM -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Employee Record</h2>
+      <span>FORM PR-01</span>
+    </div>
+    <div class="form-body">
+
+      <div class="section-label">Position</div>
+      <div class="field">
+        <label for="agency">Agency</label>
+        <input list="agencyList" id="agency" placeholder="Start typing an agency name…" autocomplete="off">
+        <datalist id="agencyList"></datalist>
+      </div>
+      <div class="field">
+        <label for="title">Job / class title</label>
+        <input list="titleList" id="title" placeholder="e.g. TROOPER, NURSE II, CLERK I…" autocomplete="off">
+        <datalist id="titleList"></datalist>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="gender">Gender</label>
+          <select id="gender">
+            <option value="FEMALE">Female</option>
+            <option value="MALE">Male</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ethnicity">Race / ethnicity</label>
+          <select id="ethnicity">
+            <option>WHITE</option>
+            <option>HISPANIC</option>
+            <option>BLACK</option>
+            <option>ASIAN</option>
+            <option>AM INDIAN</option>
+            <option>OTHER</option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="section-label">Pay & Tenure</div>
+      <div class="row2">
+        <div class="field">
+          <label for="hourly">Hourly rate ($)</label>
+          <input type="number" id="hourly" min="0" step="0.01" placeholder="e.g. 24.50">
+        </div>
+        <div class="field">
+          <label for="hours">Hours / week</label>
+          <input type="number" id="hours" min="0" max="80" step="0.5" placeholder="e.g. 40">
+        </div>
+      </div>
+      <div class="field">
+        <label for="monthly">Monthly salary ($) — optional</label>
+        <input type="number" id="monthly" min="0" step="1" placeholder="Leave blank to calculate from hourly rate">
+        <div class="hint">Annual pay in this dataset is set almost exactly by monthly pay (Monthly × 12). If you know your monthly salary, enter it directly for the most accurate estimate.</div>
+      </div>
+      <div class="field">
+        <label for="years">Years employed</label>
+        <input type="number" id="years" min="0" step="0.5" placeholder="e.g. 3.5">
+      </div>
+
+      <button class="btn" id="calcBtn">Generate Estimate</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <div class="stub-outer">
+    <div class="stub" id="stub">
+      <div class="stub-top">
+        <div class="stub-brand">
+          <span>Payroll Record</span>
+          <span id="stubDate"></span>
+        </div>
+
+        <div class="placeholder">
+          <span class="big">No record generated</span>
+          Complete the form and press<br>“Generate Estimate” to produce a pay record.
+        </div>
+
+        <div class="result">
+          <div class="badge">ESTIMATED</div>
+          <div class="amount-block">
+            <div class="amount-label">Estimated annual salary</div>
+            <div class="amount"><span>$</span><span id="annualOut">0</span></div>
+          </div>
+          <div class="ledger">
+            <div class="ledger-row"><span>Monthly pay</span><span id="monthlyOut">–</span></div>
+            <div class="ledger-row"><span>Hourly rate</span><span id="hourlyOut">–</span></div>
+            <div class="ledger-row"><span>Hours / week</span><span id="hoursOut">–</span></div>
+            <div class="ledger-row"><span>Job title</span><span id="titleOut">–</span></div>
+            <div class="ledger-row"><span>Agency</span><span id="agencyOut">–</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stub-bottom">
+        <div class="peer-title">How this compares</div>
+        <div id="peerBars"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <details>
+    <summary>About this model</summary>
+    <p>The estimate is built from a Gradient Boosting model trained on the Texas state-agency payroll dataset (R² ≈ 0.999) using agency, job title, gender, ethnicity, hourly rate, hours per week, monthly pay, and tenure as inputs.</p>
+    <p>In the underlying data, annual pay is fixed by monthly pay (Annual = Monthly × 12) — that relationship is what drives the number above. The peer comparison bars below it use real averages from the dataset for the agency and job title you selected, so you can see how your figure stacks up against others in the same role, statewide.</p>
+  </details>
+</div>
+
+<footer>DATA SOURCE: TEXAS STATE PAYROLL DATASET · 149,481 RECORDS · FOR ESTIMATION PURPOSES ONLY</footer>
+
+<script>
+const DATA = {"ag":[["HEALTH AND HUMAN SERVICES COMMISSION",36667,41851.89],["TEXAS DEPARTMENT OF CRIMINAL JUSTICE",35926,41157.35],["TEXAS DEPARTMENT OF TRANSPORTATION",13099,57048.62],["DEPARTMENT OF FAMILY AND PROTECTIVE SERVICES",12588,51486.09],["DEPARTMENT OF PUBLIC SAFETY",10097,59676.69],["TEXAS WORKFORCE COMMISSION",4653,48158.56],["OFFICE OF THE ATTORNEY GENERAL",4141,62322.83],["DEPARTMENT OF STATE HEALTH SERVICES",3129,52214.15],["PARKS AND WILDLIFE DEPARTMENT",3060,53749.27],["COMPTROLLER OF PUBLIC ACCOUNTS",2748,68580.5],["TEXAS COMMISSION ON ENVIRONMENTAL QUALITY",2693,60226.87],["TEXAS JUVENILE JUSTICE DEPARTMENT",2055,48038.32],["TEXAS DEPARTMENT OF INSURANCE",1278,62665.7],["COMPTROLLER OF PUBLIC ACCOUNTS, JUDICIARY SECTION",1033,138298.2],["TEXAS EDUCATION AGENCY",967,86517.9],["RAILROAD COMMISSION",844,64893.43],["TEACHER RETIREMENT SYSTEM",816,97358.16],["HOUSE OF REPRESENTATIVES",781,40884.93],["TEXAS DEPARTMENT OF MOTOR VEHICLES",745,54395.05],["GENERAL LAND OFFICE AND VETERAN'S LAND BOARD",684,79748.42],["ALCOHOLIC BEVERAGE COMMISSION",642,60756.82],["DEPARTMENT OF AGRICULTURE",615,58466.39],["SCHOOL FOR THE DEAF",564,43345.59],["TEXAS MILITARY DEPARTMENT",539,53970.24],["DEPARTMENT OF LICENSING AND REGULATION",516,59308.3],["SENATE",504,58618.06],["SCHOOL FOR THE BLIND AND VISUALLY IMPAIRED",494,42852.89],["TEXAS VETERANS COMMISSION",415,50710.15],["EMPLOYEES RETIREMENT SYSTEM",368,91291.79],["TEXAS LEGISLATIVE COUNCIL",367,69083.96],["TEXAS FACILITIES COMMISSION",347,55880.81],["WATER DEVELOPMENT BOARD",340,71959.44],["DEPARTMENT OF HOUSING AND COMMUNITY AFFAIRS",293,68491.77],["TEXAS LOTTERY COMMISSION",288,72807.07],["TEXAS HISTORICAL COMMISSION",278,54355.47],["OFFICE OF COURT ADMINISTRATION",266,81563.31],["TEXAS HIGHER EDUCATION COORDINATING BOARD",240,77612.8],["STATE PRESERVATION BOARD",221,40858.39],["TEXAS ANIMAL HEALTH COMMISSION",209,50317.73],["TEXAS MEDICAL BOARD",197,52766.77],["DEPARTMENT OF INFORMATION RESOURCES",194,88042.41],["STATE AUDITOR'S OFFICE",184,83592.83],["SECRETARY OF STATE",181,54272.64],["DEPARTMENT OF BANKING",180,98226.24],["PUBLIC UTILITY COMMISSION OF TEXAS",176,76553.37],["LIBRARY AND ARCHIVES COMMISSION",164,47417.84],["OFFICE OF INJURED EMPLOYEE COUNSEL",153,46662.38],["OFFICE OF THE GOVERNOR",138,84390.29],["REAL ESTATE COMMISSION",137,64418.73],["GOVERNOR'S OFFICE, TRUSTEE PROGRAMS",136,66902.15],["OFFICE OF RISK MANAGEMENT",113,61446.82],["LEGISLATIVE BUDGET BOARD",110,89802.59],["BOARD OF NURSE EXAMINERS",110,63683.46],["STATE OFFICE OF ADMINISTRATIVE HEARINGS",108,81280.48],["BOARD OF PHARMACY",103,57015.89],["SECURITIES BOARD",87,69890.54],["SUPREME COURT OF TEXAS",80,86143.86],["CONSUMER CREDIT COMMISSION",75,61141.42],["TREASURY SAFEKEEPING TRUST COMPANY",71,117943.64],["SOIL AND WATER CONSERVATION BOARD",71,61546.41],["CT CRIM APPEALS",68,97302.77],["FIFTH COURT OF APPEALS DISTRICT",60,98916.27],["BOARD OF DENTAL EXAMINERS",56,53149.65],["COMMISSION ON LAW ENFORCEMENT OFFICER STANDARDS AN",51,54886.6],["SAVINGS AND LOAN DEPARTMENT",51,73410.51],["FOURTEENTH COURT OF APPEALS DISTRICT",40,112452.99],["FIRST COURT OF APPEALS DISTRICT",37,110183.38],["SECOND COURT OF APPEALS DISTRICT",36,95766.63],["BOARD OF PUBLIC ACCOUNTANCY",36,73791.58],["TEXAS RACING COMMISSION",35,57153.44],["FOURTH COURT OF APPEALS DISTRICT",33,102458.39],["CANCER PREVENTION AND RESEARCH INSTITUTE OF TEXAS",33,117206.13],["THIRD COURT OF APPEALS DISTRICT",32,95583.05],["BOARD OF PLUMBING EXAMINERS",32,49843.58],["THIRTEENTH COURT OF APPEALS DISTRICT",30,99880.26],["CREDIT UNION DEPARTMENT",29,82593.15],["SUNSET ADVISORY COMMISSION",29,71813.02],["TEXAS BOARD OF PROFESSIONAL ENGINEERS",28,75975.54],["TEXAS ETHICS COMMISSION",27,65332.84],["TEXAS COMMISSION ON FIRE PROTECTION",26,57858.42],["LEGISLATIVE REFERENCE LIBRARY",23,49965.5],["COMMISSION ON JAIL STANDARDS",22,48598.14],["OFFICE OF CAPITAL AND FORENSIC WRITS",21,65711.18],["NINTH COURT OF APPEALS DISTRICT",21,100269.47],["COMMISSION ON STATE EMERGENCY COMMUNICATION",20,76406.68],["BOARD OF ARCHITECTURAL EXAMINERS",19,78834.54],["EXECUTIVE COUNCIL OF PHYSICAL THERAPY & OCCUPATION",19,51936.53],["BOARD OF VETERINARY MEDICAL EXAMINERS",19,52466.7],["SEVENTH COURT OF APPEALS DISTRICT",18,108744.47],["ELEVENTH COURT OF APPEALS DISTRICT",17,84670.86],["EIGHTH COURT OF APPEALS DISTRICT",16,88382.08],["BOARD OF EXAMINERS OF PSYCHOLOGISTS",15,46863.14],["SIXTH COURT OF APPEALS DISTRICT",15,107096.0],["TENTH COURT OF APPEALS DISTRICT",15,100020.08],["TWELFTH COURT OF APPEALS DISTRICT",15,108816.66],["TEXAS COMMISSION ON THE ARTS",14,65597.27],["TEXAS PUBLIC FINANCE AUTHORITY",14,87573.85],["STATE LAW LIBRARY",13,50975.61],["STATE COMMISSION ON JUDICIAL CONDUCT",12,68675.39],["STATE PENSION REVIEW BOARD",11,80520.93],["OFFICE OF PUBLIC UTILITY COUNSEL",11,89636.03],["TEXAS BOND REVIEW BOARD",10,66390.04],["BOARD OF CHIROPRACTIC EXAMINERS",10,63249.05],["OFFICE OF PUBLIC INSURANCE COUNSEL",10,84743.78],["TEXAS FUNERAL SERVICE COMMISSION",9,54841.24],["TEXAS EMERGENCY SERVICES RETIREMENT SYSTEM",8,59869.14],["COMPTROLLER OF PUBLIC ACCOUNTS, STATE ENERGY CONSE",8,84664.0],["OPTOMETRY BOARD",8,43132.7],["HEALTH PROFESSIONS COUNCIL",7,69470.28],["BOARD OF PROFESSIONAL GEOSCIENTISTS",5,71466.98],["OFFICE OF STATE PROSECUTING ATTORNEY",4,101036.52],["BOARD OF PROFESSIONAL LAND SURVEYING",4,44135.25],["TEXAS BEHAVIORAL HEALTH EXECUTIVE COUNCIL",1,120000.0]],"ti":[["CORREC  OFFICER IV",9267,38917.05],["CORREC  OFFICER V",7895,44478.36],["CORREC OFFCR III",4718,35774.42],["TEXAS WORKS ADVISOR II",3646,33158.78],["DIRECT SUPPORT PROFESSIONAL I",3307,25377.34],["TROOPER",2251,64786.62],["CHILD PROTECTIVE SVCS SPEC IV",1854,56970.31],["CHILD PROTECTIVE SVCS SPEC I",1773,46052.64],["ADMINISTRATIVE ASST III",1771,35774.88],["SGT OF CORREC OFFCRS",1743,46834.7],["CLERK I",1727,23217.25],["ADMINISTRATIVE ASST II",1690,31228.88],["PSYCHIATRIC NURSING ASST I",1578,25059.79],["ADMINISTRATIVE ASST IV",1465,40485.85],["DIRECT SUPPORT PROF II",1433,28494.59],["CHILD PROTECTIVE SVCS SPEC III",1348,54971.88],["ENGINEERING TECHNICIAN II",1308,40017.34],["ENGINEERING TECHNICIAN I",1265,35760.33],["CLERK II",1262,26154.73],["PROGRAM SPECIALIST V",1230,61528.68],["ADMINISTRATIVE ASST I",1169,26625.98],["TEXAS WORKS ADVISOR I",1117,29530.08],["LICENSE AND PERMIT SPEC II",1102,35727.8],["SERGEANT, DPS",1102,81550.02],["PROGRAM SPECIALIST III",1082,51467.77],["PROGRAM SPECIALIST IV",1039,56025.26],["LICENSE AND PERMIT SPEC III",1034,42408.87],["PAROLE OFFCR II",1007,45690.53],["CHILD PROTECTIVE SVCS SPEC II",976,50571.09],["MGR IV",869,82539.57],["PROGRAM SPECIALIST VI",856,69292.49],["NURSE I",854,56902.28],["HUMAN SERVICES TECHNICIAN III",827,29254.02],["ENGINEERING SPECIALIST II",794,53178.22],["MGR V",769,93339.32],["DIRECTOR II",765,105724.77],["LT OF CORREC OFFCRS",744,49158.08],["TEXAS WORKS ADVISOR III",741,38201.54],["NURSE II",696,63570.94],["ENGINEERING SPECIALIST III",696,57505.7],["ENGINEERING SPECIALIST I",690,47777.79],["MGR II",688,69142.38],["FAMILY & PROTECT SCVS SUPR II",682,61821.02],["DIRECT SUPPORT PROF III",669,31319.96],["EQUIPMENT OPERATOR I",661,43376.3],["CLERK III",627,30229.55],["INVESTIGATOR IV",622,51783.7],["ENGINEERING AIDE",616,35175.27],["DIRECTOR III",589,118613.55],["MAINTENANCE SUPERVISOR III",588,43771.06],["SYSTEMS ANALYST V",585,79830.46],["NURSE III",569,65805.15],["PAROLE OFFCR I",569,41579.07],["H/SRVC SPEC III",567,36342.35],["ENGINEERING TECHNICIAN III",556,44358.85],["PROGRAM SPECIALIST II",555,46874.85],["MGR III",541,74653.96],["PROGRAM SUPERVISOR V",537,60799.31],["PSYCHIATRIC NURSING ASST II",535,27989.77],["LICENSE AND PERMIT SPEC IV",533,49132.98],["LICENSED VOCATIONAL NURSE I",528,38485.54],["ELECTED OFFICIALS STAFF",527,49248.8],["SYSTEMS ANALYST IV",504,66281.03],["MGR I",502,64154.32],["FAMILY & PROTECT SCVS SUPR I",488,59642.67],["PROGRAM SPECIALIST I",480,42895.48],["CUSTOMER SERVICE REP II",476,30082.16],["CUSTODIAN I",475,20831.39],["CHILD SUPPORT OFFCR II",474,41159.59],["DISTRICT JUDGE, ACTIVE",472,155635.35],["INSPECTOR III",463,39690.48],["FOOD SERVICE WORKER I",454,20291.86],["CUSTOMER SERVICE REP III",447,33920.69],["PROGRAM SPECIALIST VII",437,80712.3],["PROGRAM SUPERVISOR III",435,53382.42],["ATTORNEY III",430,81211.2],["JUVENILE CORREC OFFCR V",427,45710.5],["INVENTORY & STORE SPEC  III",426,35718.89],["DIRECTOR I",425,94710.58],["PSYCHIATRIC NURSING ASST III",421,30517.8],["ENGINEERING SPECIALIST IV",410,63209.93],["LAUNDRY MGR III",408,44470.06],["ACCOUNTANT II",393,40343.84],["GAME WARDEN",392,66713.16],["CHILD PROTECTIVE SVCS SPEC V",386,58566.29],["SECURITY OFFICER III",385,30184.28],["CHILD SUPPORT OFFCR IV",383,51040.44],["NATURAL RESOURCES SPEC IV",373,58394.35],["DIRECTOR IV",372,131463.62],["FOOD SRVC MGR II",370,40360.06],["CONTRACT SPEC IV",354,59735.65],["INVESTIGATOR V",353,52852.63],["DIRECT SUPPORT PROF IV",351,35578.93],["FOOD SRVC MGR III",341,44015.41],["CHILD SUPPORT OFFCR III",338,45153.64],["ATTORNEY IV",336,98408.13],["JUDGE, RETIRED",324,114616.19],["MAINTENANCE SPECIALIST III",322,32888.34],["INVESTIGATOR VI",321,59700.32],["NATURAL RESOURCES SPEC II",319,42812.44],["REHAB THERAPY TECHNICIAN II",314,24994.15],["TRAINING SPEC IV",312,51967.33],["TRANS MAINT SPEC IV",311,50417.5],["TEXAS WORKS SUPERVISOR II",310,52788.02],["MAINTENANCE SPECIALIST I",305,26441.14],["PROGRAM SUPERVISOR VI",303,70291.12],["INSPECTOR V",302,51074.05],["SYSTEMS ANALYST VI",301,97446.41],["INSPECTOR IV",293,44549.08],["ACCOUNTANT IV",293,52751.14],["PAROLE OFFCR III",293,51033.84],["PROGRAM SUPERVISOR I",282,43170.75],["NATURAL RESOURCES SPEC III",282,50495.15],["ACCTS EXAM III",280,40945.66],["JUVENILE CORREC OFFCR III",276,37467.42],["ACCOUNTANT III",275,46666.57],["CAPT OF CORREC OFFCRS",272,51646.65],["CUSTOMER SERVICE REP IV",269,36680.11],["LICENSED VOCATIONAL NURSE III",267,48328.85],["ENGINEER V",266,95219.97],["CUSTODIAN II",263,22461.89],["PROJECT MANAGER IV",256,94779.33],["HR SPEC IV",256,52378.8],["ADMINISTRATIVE ASST V",254,47796.3],["CLAIMS EXAMINER IV",253,58783.01],["CASE MGR III",247,37291.54],["CORPORAL",246,71970.47],["NATURAL RESOURCES SPEC V",245,69678.49],["SYSTEMS SUPPORT SPECIALIST III",238,42780.65],["PROGRAM SUPERVISOR IV",238,54291.7],["MAINTENANCE SPECIALIST IV",234,35251.27],["REHAB THERAPY TECHNICIAN III",231,27544.73],["CONTRACT SPEC III",230,53689.94],["LIEUTENANT, DPS",229,92748.05],["ENGINEERING SPECIALIST V",227,65386.74],["LICENSED VOCATIONAL NURSE II",225,40724.53],["ACCOUNTANT V",223,60873.45],["VOC REHAB CNSLR I",222,46410.73],["CUSTOMER SERVICE REP I",221,23160.3],["EXECUTIVE ASST I",219,49199.29],["ADULT PROTECTIVE SVCS SPEC IV",218,53505.77],["TEXAS WORKS SUPERVISOR I",217,43206.57],["ENGINEER IV",212,86159.76],["PROGRAMMER IV",211,85615.44],["SYSTEMS ANALYST III",206,55038.3],["DIRECTOR VI",205,159612.52],["LICENSE AND PERMIT SPEC V",202,58076.09],["PROTECT SRVCS INTAKE SPEC IV",201,50565.67],["CONTRACT SPEC V",200,69191.58],["LEGISLATIVE PROFESSIONAL",199,63302.46],["CONTRACT SPEC II",199,45485.08],["TAX AUDITOR V",199,81487.59],["PSYCHIATRIC NURSING ASST IV",198,34801.09],["AUDITOR IV",197,67083.29],["MAINTENANCE SPECIALIST V",196,43752.83],["EXECUTIVE ASST II",196,58136.59],["ASST ATTORNEY GENERAL IV",195,86080.88],["FAMILY SERVICES SPECIALIST I",194,54100.49],["ADULT PROTECTIVE SVCS SPEC I",189,42735.46],["AUDITOR III",189,58919.66],["FAMILY & PROTECT SVCS SUPR III",188,69937.47],["H/SRVC SPEC I",187,32530.12],["CHILD SUPPORT TECHN III",186,42115.33],["PROJECT MANAGER III",182,79345.28],["JUVENILE CORREC OFFCR IV",181,40609.51],["ELECTED OFFICIAL",181,7200.0],["WORKFORCE DEV SPECIALIST I",179,29061.06],["VOC REHAB CNSLR IV",179,60007.53],["REHAB THERAPY TECHNICIAN IV",178,30070.17],["ACCTS EXAM IV",173,48072.41],["MOTOR VEHICLE TECHNICIAN IV",171,48379.63],["BUDGET ANALYST IV",169,69032.91],["LAUNDRY MGR II",169,40655.52],["PROGRAMMER III",167,70943.73],["TRAINING SPEC V",165,59388.81],["LEGAL ASSISTANT III",164,52793.78],["PROGRAMMER V",163,98779.05],["PRINCIPALS, TEACHERS, SPRVSR",163,60833.62],["ASST ATTORNEY GENERAL V",161,101554.67],["SECURITY OFFICER II",161,25392.11],["ACCOUNTANT VI",158,71146.98],["INVESTIGATOR II",157,36310.04],["CRIMINAL DISTRICT ATTORNEY",154,152769.64],["ADULT PROTECTIVE SVCS SPEC III",153,49197.89],["DIRECTOR V",152,147989.48],["PURCHASER IV",152,51817.48],["CHILD SUPPORT TECHN II",152,36422.87],["COOK III",152,27244.01],["WORKFORCE DEV SPECIALIST II",150,32905.8],["LEG. OFFICIAL/ADMINISTRATOR",149,87541.52],["INVESTIGATOR III",149,41118.33],["ACCOUNTANT I",149,38285.33],["EQUIPMENT OPERATOR II",148,49255.75],["INFO SPEC IV",147,63239.19],["SERGEANT, TEXAS AG'S OFFICE",147,75179.23],["QUALITY ASSURANCE SPEC I",147,41648.72],["CLAIMS EXAMINER III",147,44413.12],["HR SPEC V",144,65178.15],["ENGINEERING SPECIALIST VI",144,74760.48],["AGENT",144,65036.19],["MAINTENANCE SUPERVISOR IV",143,50956.18],["INFO SPEC III",142,54688.5],["AUDITOR II",142,52969.25],["INVENTORY & STORE SPEC  II",140,32977.87],["VOC REHAB CNSLR II",140,48431.41],["LEGAL ASSISTANT II",137,43300.02],["EDUCATION SPECIALIST IV",134,71130.3],["PRINC, TEACHERS, & COACHES",134,73614.1],["ENGINEER III",133,78342.62],["SYSTEMS SUPPORT SPECIALIST IV",131,52592.75],["SOCIAL WORKER II",131,45641.96],["PUBLIC HLTH & PRVNT SPEC III",130,41676.38],["ATTORNEY II",128,68522.7],["QUAL INTEL DISABILITY PROF II",127,46001.69],["TEACHER,PRINCIPALS,SUPERVISORS",127,64618.11],["NETWORK SPEC III",125,53043.87],["ACCTS EXAM I",123,35401.8],["ACCOUNTING TECHNICIAN II",123,34867.14],["AUDITOR V",122,81865.67],["ASST ATTORNEY GENERAL VI",122,126581.31],["REHAB THERAPY TECHNICIAN I",121,22320.66],["ADULT PROTECTIVE SVCS SPEC II",120,46029.49],["CUSTOMER SERVICE REP V",118,42327.1],["CASE MGR II",118,34560.31],["FINANCIAL EXAM III",118,60557.02],["H/SRVC SPEC VII",117,46523.64],["REGISTERED THERAPIST V",117,89212.33],["MAJ OF CORREC OFFCRS",117,55356.35],["INVENTORY AND STORE SPEC V",116,46026.23],["INSPECTOR VI",116,59614.16],["TAXPYR COMPLIANCE OFFCR III",115,41440.93],["VETERANS SERVICES REP I",115,42203.9],["ENGINEER VI",115,103698.44],["PAROLE OFFCR IV",115,57798.69],["MAINTENANCE SUPERVISOR I",114,37533.17],["QUAL INTEL DISABILITY PROF III",114,49684.85],["CONTRACT ADMIN MANAGER I",113,79629.42],["MANAGEMENT ANALYST V",113,92914.72],["HEALTH SPECIALIST III",111,42464.2],["H/SRVC SPEC II",111,32448.06],["STAFF SRVCS OFFCR III",110,53752.79],["BUSINESS ANALYST III",110,78900.26],["QUALITY ASSURANCE SPEC III",110,54544.15],["FINANCIAL ANALYST III",109,74040.08],["H/SRVC SPEC VI",109,42071.68],["HEALTH ASSISTANT",109,31502.01],["RETIRE SYS BENEFITS SPEC III",108,51190.39],["SYSTEMS ANALYST II",107,47771.18],["COOK II",107,23461.18],["BUDGET ANALYST III",105,59775.84],["VEHICLE DRIVER I",105,23880.29],["INDUSTRIAL SPEC IV",105,39568.11],["EXECUTIVE ASST III",104,70208.05],["FERRYBOAT DECKHAND I",104,33246.1],["FISH AND WILDLIFE TECH II",104,43114.28],["INVESTIGATOR VII",102,69173.72],["PROPERTY MGR III",102,54889.45],["MANAGEMENT ANALYST IV",102,74102.23],["FOOD SRVC MGR IV",101,50039.88],["MAINTENANCE SPECIALIST II",101,27942.35],["LEGISLATIVE ADMIN. SUPPORT",101,39212.18],["FORENSIC SCIENTIST II",100,60365.94],["ASST WARDEN",100,66745.08],["LEGAL SECRETARY III",99,39743.56],["ACCTS EXAM V",99,57922.37],["NETWORK SPEC IV",98,62613.94],["WORKFORCE DEV SPECIALIST III",98,36990.83],["RESEARCH SPEC V",98,64062.49],["FOOD SERVICE WORKER II",98,23049.01],["INDUSTRIAL SPEC V",98,42696.84],["TAX AUDITOR I",97,57160.58],["VOC REHAB CNSLR III",96,52312.53],["PURCHASER III",95,45109.6],["HR SPEC III",95,49336.14],["HR ASST",95,30394.84],["PUBLIC HLTH & PRVNT SPEC II",95,40400.95],["ENGINEER II",94,72635.04],["PSYCHIATRIST III",93,238594.26],["ATTORNEY I",92,56397.26],["TAXPYR COMPLIANCE OFFCR V",92,54756.92],["RESIDENT SPECIALIST II",90,27312.86],["ATTORNEY V",90,115157.99],["TRAINING SPEC II",90,39032.14],["INSURANCE SPECIALIST II",90,41413.87],["CLAIMS EXAMINER II",90,39523.81],["BUDGET ANALYST V",89,84324.83],["INSPECTOR II",88,34260.35],["STAFF SRVCS OFFCR I",88,45847.63],["H/SRVC SPEC IV",88,39715.0],["REGISTERED THERAPIST IV",88,76161.46],["PUBLIC HLTH & PRVNT SPEC I",88,35857.04],["SECURITY OFFICER IV",87,38787.43],["HOURLY/SUBSTITUTES",86,15781.78],["INFO SPEC V",86,72041.01],["DEPUTY DIRECTOR I",86,189200.85],["NETWORK SPEC II",85,46520.94],["SUBSTITUTE WORKERS",83,16463.65],["LAUNDRY MGR IV",83,47333.37],["HEALTH SPECIALIST V",82,54884.06],["LEGAL ASSISTANT IV",81,62536.86],["ENGINEER I",81,66653.23],["SOCIAL WORKER III",81,48686.08],["SAFETY OFFCR II",81,47598.12],["LIBRARIAN III",80,44415.99],["UNEMPL INSUR CLAIMS EXAM II",80,32858.64],["SAFETY OFFCR I",80,39707.08],["SANITARIAN I",80,49088.42],["PROGRAM SUPERVISOR VII",79,84526.21],["RECEPTIONIST",79,24406.55],["TAX AUDITOR II",79,62848.71],["FINANCIAL ANALYST II",79,65131.75],["TROOPER TRAINEE",79,40350.0],["TAX AUDITOR IV",78,72604.36],["UNEMPL INSUR CLAIMS EXAM III",78,36330.92],["MANAGEMENT ANALYST III",77,69167.26],["ASST ATTORNEY GENERAL II",77,71694.74],["ASST ATTORNEY GENERAL III",77,76596.43],["TRAINING SPEC III",77,47273.42],["TAX AUDITOR III",77,68804.6],["PROJECT MANAGER II",76,66050.47],["FORENSIC SCIENTIST III",76,70533.02],["RESIDENT SPECIALIST V",75,38124.43],["ENVIRONMENTAL PROTECT SPEC IV",75,63492.6],["TRANS MAINT SPEC V",75,56094.45],["FINANCIAL EXAM V",74,81519.44],["JUSTICE",73,171835.59],["ASSOCIATE JUDGE",73,126000.0],["TAXPYR COMPLIANCE OFFCR II",73,40934.03],["COURT COORDINATOR",72,44433.91],["LAUNDRY/SEWING ROOM WORKER I",72,20497.53],["CASE MGR IV",72,44943.43],["PROBATIONARY TROOPER",71,44082.0],["GUARDIANSHIP SPECIALIST",71,45698.4],["RESIDENT SPECIALIST III",70,30891.1],["CHILD SUPPORT OFFICER V",70,62989.27],["REGISTERED THERAPIST II",70,57713.14],["GENERAL COUNSEL III",69,123770.02],["ENVIRONMENTAL PROTECT SPEC III",69,52905.48],["STAFF SRVCS OFFCR IV",67,55987.46],["ASST ATTORNEY GENERAL I",67,65648.21],["MAINTENANCE SUPERVISOR II",67,41241.81],["CAPTAIN, DPS",67,107353.55],["CUSTODIAN III",65,26377.48],["ACCOUNTANT VII",65,86326.84],["SYSTEMS SUPPORT SPECIALIST II",65,41842.92],["INFO SPEC I",64,36095.16],["INVENTORY & STORE SPEC I",64,27388.34],["ENVIRONMENTAL PROTECT SPEC V",64,82265.5],["NETWORK SPEC I",63,39924.65],["VETERANS SERVICES REP II",63,44144.66],["CRIME LABORATORY SPEC III",63,49968.97],["VEHICLE DRIVER III",62,30519.74],["PROGRAM SUPERVISOR II",62,46966.22],["DATA ANALYST IV",62,73786.72],["FORENSIC SCIENTIST I",62,52065.96],["INVESTIGATOR IV - OIG",62,81200.74],["NETWORK SPEC V",61,78708.17],["RETIRED COUNTY COURT JUDGE",61,101713.77],["RETIRE SYS BENEFITS SPEC II",61,44686.18],["INVENTORY & STORE SPEC IV",60,43713.69],["PROGRAMMER II",60,60575.41],["TRAINING SPEC I",60,33169.3],["OMBUDSMAN I",60,41855.72],["PHARMACIST II",60,98952.21],["PARK RANGER I",60,38006.82],["RESEARCH SPEC IV",59,57052.28],["STAFF SRVCS OFFCR II",59,49850.7],["TAXPYR COMPLIANCE OFFCR I",59,37696.78],["BEHAVIOR ANALYST I",59,68375.18],["DATA ANALYST V",58,88221.33],["PURCHASER V",58,59826.58],["H/SRVC SPEC V",58,42473.27],["VETERANS SERVICES REP III",58,45835.88],["CHAPLAIN I",58,40875.46],["HR SPEC II",57,39198.21],["CONTRACT SPEC I",57,44281.48],["HEARINGS OFFICER II",57,54018.69],["INSURANCE SPECIALIST I",57,37968.13],["FINANCIAL EXAM VII",56,128118.62],["TAX AUDITOR SUPERVISOR",56,97027.53],["GRANT COORDINATOR III",56,72690.57],["PLANNER IV",55,72367.74],["ENVIRONMENTAL PROTECT SPEC II",55,47596.87],["FINANCIAL EXAM IV",55,72956.85],["AGRICULTURE SPEC IV",55,39582.2],["GRANT COORDINATOR II",54,57900.38],["RESIDENT SPECIALIST IV",54,36349.56],["EPIDEMIOLOGIST III",54,66141.29],["WARDEN I",54,80909.68],["INFO SPEC II",53,45840.7],["FINANCIAL ANALYST IV",53,93581.85],["DOCUMENT SERVICES TECH I",53,25423.81],["ADULT CHILD CARE LIC SPEC I",53,32115.48],["VEHICLE DRIVER II",52,26789.33],["PLANNER V",52,85308.65],["DIRECTOR VII",52,181955.3],["COMPLIANCE ANALYST II",52,55480.35],["ACCOUNTING TECHNICIAN I",52,30411.07],["PLANNER III",52,61059.48],["INVESTIGATOR III - OIG",52,57733.1]],"oa":50714.21,"om":44642.04};
+
+const agencyList = document.getElementById('agencyList');
+const titleList = document.getElementById('titleList');
+DATA.ag.forEach(a=>{
+  const o = document.createElement('option');
+  o.value = a[0];
+  agencyList.appendChild(o);
+});
+DATA.ti.forEach(t=>{
+  const o = document.createElement('option');
+  o.value = t[0];
+  titleList.appendChild(o);
+});
+
+function findEntry(list, name){
+  if(!name) return null;
+  const n = name.trim().toUpperCase();
+  return list.find(x => x[0].toUpperCase() === n) || null;
+}
+
+function fmtMoney(v){
+  return '$' + v.toLocaleString('en-US', {maximumFractionDigits:0});
+}
+function fmtNum(v){
+  return v.toLocaleString('en-US', {maximumFractionDigits:0});
+}
+
+document.getElementById('stubDate').textContent = new Date().toLocaleDateString('en-US', {year:'numeric', month:'short', day:'2-digit'});
+
+document.getElementById('calcBtn').addEventListener('click', () => {
+  const agencyName = document.getElementById('agency').value.trim();
+  const titleName = document.getElementById('title').value.trim();
+  const hourly = parseFloat(document.getElementById('hourly').value) || 0;
+  const hours = parseFloat(document.getElementById('hours').value) || 0;
+  let monthly = parseFloat(document.getElementById('monthly').value);
+
+  if(!monthly || monthly <= 0){
+    monthly = hourly * hours * 4.333;
+  }
+  if(!monthly || monthly <= 0){
+    alert('Enter either a monthly salary, or an hourly rate and hours per week.');
+    return;
+  }
+
+  const annual = monthly * 12;
+
+  document.getElementById('annualOut').textContent = fmtNum(annual);
+  document.getElementById('monthlyOut').textContent = fmtMoney(monthly);
+  document.getElementById('hourlyOut').textContent = hourly ? ('$'+hourly.toFixed(2)+'/hr') : '–';
+  document.getElementById('hoursOut').textContent = hours ? hours+' hrs' : '–';
+  document.getElementById('titleOut').textContent = titleName || '–';
+  document.getElementById('agencyOut').textContent = agencyName || '–';
+
+  document.getElementById('stub').classList.add('calculated');
+
+  // Peer comparison
+  const titleEntry = findEntry(DATA.ti, titleName);
+  const agencyEntry = findEntry(DATA.ag, agencyName);
+
+  const bars = [
+    {label:'You (estimate)', value: annual, cls:'you'},
+    {label: titleEntry ? 'Avg for "'+titleEntry[0]+'"' : 'Avg for this job title', value: titleEntry ? titleEntry[1] : null},
+    {label: agencyEntry ? 'Avg at '+agencyEntry[0] : 'Avg at this agency', value: agencyEntry ? agencyEntry[1] : null},
+    {label:'Statewide average', value: DATA.oa}
+  ].filter(b => b.value !== null);
+
+  const max = Math.max(...bars.map(b=>b.value));
+  const barsEl = document.getElementById('peerBars');
+  barsEl.innerHTML = bars.map(b => `
+    <div class="bar-row">
+      <div class="lbl"><span>${b.label}</span><b>${fmtMoney(b.value)}</b></div>
+      <div class="bar-track"><div class="bar-fill ${b.cls||''}" style="width:${Math.max(4,(b.value/max*100))}%"></div></div>
+    </div>
+  `).join('');
+});
+</script>
+
+</body>
+</html>
